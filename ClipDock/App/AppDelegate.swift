@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         retentionTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.state.store.expireHistory() }
         }
-        retentionTimer?.tolerance = 5
+        retentionTimer?.tolerance = 10
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown]) { [weak self] event in
             guard let self else { return event }
             if event.type == .keyDown, event.window === self.panel, self.state.handleKey(event) { return nil }

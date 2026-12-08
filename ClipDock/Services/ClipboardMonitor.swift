@@ -24,13 +24,43 @@ final class ClipboardMonitor {
         }
     }
     private var isExcluded: Bool { active.bundleIdentifier.map(store.settings.excludedBundleIDs.contains) ?? false }
+    private var sleepObservers: [NSObjectProtocol] = []
+    private var running = false
     func start() {
-        timer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: true) { [weak self] _ in
+        running = true
+        startTimer()
+        guard sleepObservers.isEmpty else { return }
+        let center = NSWorkspace.shared.notificationCenter
+        let pauses: [Notification.Name] = [NSWorkspace.screensDidSleepNotification, NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification]
+        let resumes: [Notification.Name] = [NSWorkspace.screensDidWakeNotification, NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification]
+        for name in pauses {
+            sleepObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.stopTimer() }
+            })
+        }
+        for name in resumes {
+            sleepObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.running else { return }
+                    self.startTimer(); self.poll()
+                }
+            })
+        }
+    }
+    private func startTimer() {
+        guard timer == nil else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.poll() }
         }
-        timer?.tolerance = 0.2
+        timer?.tolerance = 0.5
     }
-    func stop() { timer?.invalidate(); timer = nil; generation += 1 }
+    private func stopTimer() { timer?.invalidate(); timer = nil }
+    func stop() {
+        running = false
+        stopTimer(); generation += 1
+        sleepObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
+        sleepObservers.removeAll()
+    }
     func invalidatePendingCapture() { generation += 1; changeCount = pasteboard.changeCount }
     func expireSystemClipboard(now: Date = Date()) {
         guard store.settings.clearSystemClipboard, store.settings.retentionSeconds > 0,

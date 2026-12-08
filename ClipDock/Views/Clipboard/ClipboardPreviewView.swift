@@ -18,13 +18,20 @@ struct ClipboardPreviewView: View {
         }.frame(width: 36, height: 36).clipShape(RoundedRectangle(cornerRadius: 8))
         .task(id: imageURL) {
             guard let imageURL else { return }
-            thumbnail = NSImage(contentsOf: imageURL)
-            if thumbnail == nil {
-                try? await Task.sleep(for: .milliseconds(250))
-                thumbnail = NSImage(contentsOf: imageURL)
+            if let cached = Self.cache.object(forKey: imageURL as NSURL) { thumbnail = cached; return }
+            for attempt in 0..<4 {
+                if attempt > 0 { try? await Task.sleep(for: .milliseconds(250)) }
+                if Task.isCancelled { return }
+                let image = await Task.detached(priority: .utility) { ImageUtilities.thumbnail(at: imageURL, maxPixelSize: 96) }.value
+                if let image {
+                    let value = NSImage(cgImage: image, size: NSSize(width: 36, height: 36))
+                    Self.cache.setObject(value, forKey: imageURL as NSURL)
+                    thumbnail = value; return
+                }
             }
         }
     }
+    private static let cache: NSCache<NSURL, NSImage> = { let cache = NSCache<NSURL, NSImage>(); cache.countLimit = 200; return cache }()
     private var color: Color? {
         var hex = item.content.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
         if hex.count == 3 { hex = hex.map { "\($0)\($0)" }.joined() }

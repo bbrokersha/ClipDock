@@ -27,7 +27,7 @@ struct ClipboardItemView: View {
                             HStack(spacing: 5) {
                                 Text(item.type.label)
                                 Text("·")
-                                TimelineView(.periodic(from: .now, by: 1)) { context in
+                                TimelineView(AgeSchedule(createdAt: item.createdAt)) { context in
                                     Text(ClipboardAge.label(createdAt: item.createdAt, now: context.date))
                                 }
                                 if item.isPinned { Image(systemName: "pin.fill").font(.system(size: 9)) }
@@ -60,5 +60,18 @@ struct ClipboardItemView: View {
             Divider(); Button("Delete", role: .destructive, action: delete)
         }
         .accessibilityElement(children: .contain)
+    }
+}
+
+struct AgeSchedule: TimelineSchedule {
+    var createdAt: Date
+    func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
+        var next = startDate
+        return AnyIterator {
+            let current = next
+            let age = current.timeIntervalSince(createdAt)
+            next = age < 59 ? current.addingTimeInterval(1) : createdAt.addingTimeInterval((floor(age / 60) + 1) * 60)
+            return current
+        }
     }
 }
