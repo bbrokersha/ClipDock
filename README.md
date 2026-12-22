@@ -1,49 +1,96 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="112" alt="ClipDock icon">
+
 # ClipDock
 
-A small native macOS menu-bar utility for clipboard history, launching apps, and
-explicitly triggered local actions. Swift, SwiftUI and AppKit; no external packages,
-account, analytics or AI service.
+**Clipboard history, quick app launching and one-key actions in your Mac menu bar.**
 
-## Requirements
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
+![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)
+![Universal](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-0A84FF)
+[![License: MIT](https://img.shields.io/badge/license-MIT-34C759)](LICENSE)
 
-macOS 14 or later, Apple Silicon or Intel. Xcode is needed only to build from source.
-A personal open-source project under active development. Version 0.3.1 is experimental.
+### [Download ClipDock 0.4.0](https://github.com/bbrokersha/ClipDock/releases/download/v0.4.0/ClipDock-0.4.0.dmg)
 
-[Download pre-releases](https://github.com/bbrokersha/ClipDock/releases) · [Verification status](docs/VERIFICATION.md) · [Changelog](CHANGELOG.md)
+[Release notes](https://github.com/bbrokersha/ClipDock/releases/tag/v0.4.0) · [Changelog](CHANGELOG.md) · [Verification status](docs/VERIFICATION.md)
 
-## Install
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
+  <img src="docs/images/panel-light.png" width="480" alt="ClipDock panel with search, type filters, a pinned item and recent clipboard history">
+</picture>
 
-Open `ClipDock-0.3.1.dmg`, drag **ClipDock** onto **Applications**, then eject the
-image and launch the installed app. Look for the icon in the menu bar. Enable
-launch at login in Settings only if desired. Run one copy at a time.
+</div>
 
-This build is ad-hoc signed, **not Developer ID signed or notarized**. Gatekeeper
-may block it on another Mac. Follow [Apple's instructions](https://support.apple.com/102445)
-only if you trust the source. Do not disable Gatekeeper or remove quarantine.
-Downloads are available under [Releases](https://github.com/bbrokersha/ClipDock/releases).
-Pre-releases are intended for testing, not as a claim of complete hardware validation.
+ClipDock is a small native macOS app. Your clipboard history stays on your Mac: there
+is no account, no analytics, no AI service and no external package. It is a personal
+open-source project under active development, and version 0.4.0 is experimental.
 
 ## Features
 
-- Search clipboard history, pin entries, preview and reuse text, links, images and files.
-- Filter history by text, links, images or files.
-- Right-click an image to copy its text; recognition runs on this Mac.
-- Right-click text, a link or JSON and choose **Copy As** to change case, join lines,
-  remove link tracking parameters or indent JSON.
-- Keep Mac Awake in the panel menu or on a shortcut; the menu bar icon shows when it is ON.
+| | |
+|---|---|
+| **Clipboard history** | Search, pin, preview and reuse text, links, images, files, colors and JSON. |
+| **Filters** | Show only text, links, images or files. |
+| **Text from images** | Right-click an image to copy its text. Recognition runs on this Mac. |
+| **Copy As** | Change case, join lines, remove link tracking parameters or indent JSON. |
+| **Displays** | Move the MacBook display between two sides of an external display with one shortcut. |
+| **Keep Mac Awake** | Turn it on from the menu or a shortcut. The menu bar icon shows when it is ON. |
+| **App launcher** | Open your everyday apps from the same panel. |
+| **Actions** | Launch or quit apps and run your own scripts from global shortcuts. |
+| **Privacy** | Password managers are excluded, and concealed or transient clipboard items are skipped. |
+
+<details>
+<summary><b>More details</b></summary>
+
 - Configurable limits and expiry; pinned items survive ordinary history cleanup.
 - Optional clipboard expiry avoids clearing newer clipboard content.
 - Drag saved text, files and images into compatible applications.
 - Optional paste into the previously focused editable field, with user-granted Accessibility access.
-- Quick app launcher, configurable global shortcut and panel position.
+- Configurable global shortcut and panel position.
 - System, light, dark, tinted and frosted-glass appearances.
-- Password-manager exclusions and concealed/transient clipboard marker handling.
 - Actions editor: name, description, application/script picker, global shortcut, Run, Edit, Delete.
 - Launch or gracefully quit an app; execute Bash `.sh`/`.command` scripts;
   paired ON/OFF scripts with session state and exit status.
 - Assisted Game Mode: manual keyboard confirmation and LinearMouse management.
 
+</details>
+
+## Install
+
+1. Download [`ClipDock-0.4.0.dmg`](https://github.com/bbrokersha/ClipDock/releases/download/v0.4.0/ClipDock-0.4.0.dmg) and open it.
+2. Drag **ClipDock** onto **Applications**, then eject the image.
+3. Launch the installed app and look for its icon in the menu bar.
+4. Press **⌥ Space** to open the panel. You can change the shortcut in Settings.
+
+Requires macOS 14 or later, Apple Silicon or Intel. Enable launch at login in Settings
+only if desired. Run one copy at a time.
+
+> [!IMPORTANT]
+> This build is ad-hoc signed, **not Developer ID signed or notarized**. Gatekeeper
+> may block it on another Mac. Follow [Apple's instructions](https://support.apple.com/102445)
+> only if you trust the source. Do not disable Gatekeeper or remove quarantine.
+> Pre-releases are intended for testing, not as a claim of complete hardware validation.
+
+## Keyboard
+
+| Keys | Action |
+|---|---|
+| **⌥ Space** | Open or close the panel |
+| **↑ ↓** and **↩** | Select an item, then paste or copy it |
+| **⌘P** / **⌘⌫** | Pin / delete the selected item |
+| **⌘F** | Search |
+| **⌘1** / **⌘2** | Clipboard / Apps |
+| **Esc** | Close the panel |
+
 ## Actions
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/action-dark.png">
+  <img src="docs/images/action-light.png" width="460" alt="Action editor with the MacBook display action switching between left and below">
+</picture>
+</div>
 
 Open **Actions…** in the panel menu, then **Add action…**. Choose an app or a
 trusted local UTF-8 Bash script. Toggle actions need separate ON and OFF scripts.
@@ -53,7 +100,8 @@ source; loading or editing a configuration never runs code.
 
 **Move MacBook display** needs no file or confirmation. Choose two positions around
 the single external display: left, right, above or below. Each run moves the built-in
-display to the other one and remembers the last position on each side. The main display does not change.
+display to the other one and remembers the last position on each side. The main
+display does not change.
 
 **Keep Mac awake (ON / OFF)** also needs no file or confirmation. While ON, the
 display and Mac do not sleep on their own. Quitting ClipDock turns it OFF.
@@ -99,7 +147,7 @@ system Game Mode and does not change scheduling, GPU or performance settings.
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test --scratch-path /tmp/ClipDock-tests
 ./scripts/build-app.sh
-./scripts/build-dmg.sh /tmp/ClipDock-Release/ClipDock.app /tmp/ClipDock-0.3.1.dmg
+./scripts/build-dmg.sh /tmp/ClipDock-Release/ClipDock.app /tmp/ClipDock-0.4.0.dmg
 ```
 
 The build creates a universal app outside iCloud directories, whose metadata can

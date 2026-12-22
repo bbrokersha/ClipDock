@@ -1,4 +1,4 @@
-ClipDock 0.3.1 — installation
+ClipDock 0.4.0 — installation
 
 Requires macOS 14 or later. Supports Apple Silicon and Intel.
 
