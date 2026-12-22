@@ -1,6 +1,8 @@
 import Foundation
 
-public enum ActionKind: String, Codable, CaseIterable, Sendable { case launch = "Launch app", quit = "Quit app", script = "Shell script", toggle = "ON/OFF scripts" }
+public enum ActionKind: String, Codable, CaseIterable, Sendable { case launch = "Launch app", quit = "Quit app", script = "Shell script", toggle = "ON/OFF scripts", displays = "Move MacBook display (left / below)", awake = "Keep Mac awake (ON / OFF)"
+    public var needsFile: Bool { self != .displays && self != .awake }
+}
 public struct UserAction: Codable, Identifiable, Equatable, Sendable {
     public var id = UUID()
     public var name = "New action"

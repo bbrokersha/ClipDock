@@ -10,6 +10,8 @@ struct ClipboardItemView: View {
     var imageURL: URL?
     var copy: () -> Void
     var copyOnly: () -> Void
+    var copyAs: (TextTransform) -> Void
+    var copyImageText: () -> Void
     var writers: () -> [NSPasteboardWriting]
     var dragStarted: () -> Void
     var dragFinished: (NSDragOperation) -> Void
@@ -47,6 +49,11 @@ struct ClipboardItemView: View {
         .onHover { hovered = $0 }
         .contextMenu {
             Button("Copy Only", action: copyOnly)
+            if item.type == .image { Button("Copy Text from Image", action: copyImageText) }
+            let transforms = TextTransform.available(for: item.type)
+            if !transforms.isEmpty {
+                Menu("Copy As") { ForEach(transforms, id: \.self) { transform in Button(transform.rawValue) { copyAs(transform) } } }
+            }
             Button(item.isPinned ? "Unpin" : "Pin", action: pin)
             if item.type == .url, let url = URL(string: item.content.trimmingCharacters(in: .whitespacesAndNewlines)) {
                 Button("Open URL") { NSWorkspace.shared.open(url) }

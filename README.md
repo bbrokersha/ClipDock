@@ -26,6 +26,11 @@ Pre-releases are intended for testing, not as a claim of complete hardware valid
 ## Features
 
 - Search clipboard history, pin entries, preview and reuse text, links, images and files.
+- Filter history by text, links, images or files.
+- Right-click an image to copy its text; recognition runs on this Mac.
+- Right-click text, a link or JSON and choose **Copy As** to change case, join lines,
+  remove link tracking parameters or indent JSON.
+- Keep Mac Awake in the panel menu or on a shortcut; the menu bar icon shows when it is ON.
 - Configurable limits and expiry; pinned items survive ordinary history cleanup.
 - Optional clipboard expiry avoids clearing newer clipboard content.
 - Drag saved text, files and images into compatible applications.
@@ -45,6 +50,13 @@ trusted local UTF-8 Bash script. Toggle actions need separate ON and OFF scripts
 Assign a shortcut using Command, Option or Control. Shortcut conflicts are reported.
 Click Run or press the shortcut. Scripts always show a confirmation with the full
 source; loading or editing a configuration never runs code.
+
+**Move MacBook display (left / below)** needs no file or confirmation. Each run
+moves the built-in display below the single external display, or back to its left,
+and remembers the last position on each side. The main display does not change.
+
+**Keep Mac awake (ON / OFF)** also needs no file or confirmation. While ON, the
+display and Mac do not sleep on their own. Quitting ClipDock turns it OFF.
 
 Scripts run as your user with Bash, a minimal environment and their directory as
 working directory. They are **not sandboxed** and can modify your files. ClipDock

@@ -21,6 +21,7 @@ struct ActionsSettingsView: View {
                         Text(action.name).bold()
                         Spacer()
                         if action.kind == .toggle { Text(controller.enabled.contains(action.id) ? "ON" : "OFF") }
+                        if action.kind == .awake { Text(controller.keepingAwake ? "ON" : "OFF") }
                         Button("Run") { controller.run(action) }.disabled(controller.running != nil)
                         Button("Edit") { draft = action }.disabled(controller.running != nil || controller.enabled.contains(action.id))
                         Button("Delete", role: .destructive) { controller.remove(action) }.disabled(controller.running != nil || controller.enabled.contains(action.id))
@@ -50,14 +51,20 @@ private struct ActionEditor: View {
             TextField("Name", text: $action.name)
             TextField("Description", text: $action.detail)
             Picker("Type", selection: $action.kind) { ForEach(ActionKind.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
-            Button("Choose \(action.kind == .launch || action.kind == .quit ? "application" : "ON script")…") { choose(off: false) }
-            Text(action.path.isEmpty ? "No file selected" : action.path).font(.caption).lineLimit(2)
+            if action.kind.needsFile {
+                Button("Choose \(action.kind == .launch || action.kind == .quit ? "application" : "ON script")…") { choose(off: false) }
+                Text(action.path.isEmpty ? "No file selected" : action.path).font(.caption).lineLimit(2)
+            } else {
+                Text(action.kind == .awake
+                    ? "Each run turns Keep Mac Awake ON or OFF. While it is ON, the display and Mac do not sleep on their own and the menu bar icon changes. Quitting ClipDock turns it OFF."
+                    : "Each run moves the MacBook display below the external display, or back to its left. The last position on each side is remembered. Runs without confirmation.").font(.caption).foregroundStyle(.secondary)
+            }
             if action.kind == .toggle {
                 Button("Choose OFF script…") { choose(off: true) }
                 Text(action.offPath.isEmpty ? "No OFF script selected" : action.offPath).font(.caption).lineLimit(2)
             }
             ShortcutPicker(value: $action.shortcut)
-            HStack { Button("Cancel") { dismiss() }; Spacer(); Button("Save") { save(action) }.disabled(action.name.trimmingCharacters(in: .whitespaces).isEmpty || action.path.isEmpty || (action.kind == .toggle && action.offPath.isEmpty)) }
+            HStack { Button("Cancel") { dismiss() }; Spacer(); Button("Save") { save(action) }.disabled(action.name.trimmingCharacters(in: .whitespaces).isEmpty || (action.kind.needsFile && action.path.isEmpty) || (action.kind == .toggle && action.offPath.isEmpty)) }
         }.padding(24).frame(width: 500)
     }
     private func choose(off: Bool) {

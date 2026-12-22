@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 #if SWIFT_PACKAGE
 import ClipDockCore
@@ -15,16 +16,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var outsideMonitor: Any?
     private var correctingShortcut = false
     private var retentionTimer: Timer?
+    private var awakeObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "square.on.square", accessibilityDescription: "ClipDock")
-            button.image?.isTemplate = true; button.toolTip = "ClipDock"
             button.target = self; button.action = #selector(togglePanel)
         }
         panel = ClipDockPanel(contentRect: NSRect(x: 0, y: 0, width: 480, height: 570), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        panel.contentView = NSHostingView(rootView: MainTabView(state: state, store: state.store))
+        panel.contentView = NSHostingView(rootView: MainTabView(state: state, store: state.store, actions: state.actions))
+        awakeObserver = state.actions.$keepingAwake.sink { [weak self] on in
+            guard let button = self?.statusItem.button else { return }
+            let label = on ? "ClipDock — keeping Mac awake" : "ClipDock"
+            button.image = NSImage(systemSymbolName: on ? "cup.and.saucer.fill" : "square.on.square", accessibilityDescription: label)
+            button.image?.isTemplate = true; button.toolTip = label
+        }
         panel.delegate = self
         state.closePanel = { [weak self] in self?.panel.orderOut(nil) }
         state.openSettings = { [weak self] in self?.openSettings() }
@@ -80,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func presentPanel() {
         state.pasteService.captureTarget()
         state.store.expireHistory()
-        state.query = ""; state.selectValidItem(); state.focusRequest = UUID()
+        state.query = ""; state.filter = .all; state.selectValidItem(); state.focusRequest = UUID()
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main!
         var frame = panel.frame

@@ -6,6 +6,30 @@ final class ActionLibraryTests: XCTestCase {
         XCTAssertEqual(HotKey(keyCode: 19, modifiers: 768, label: "⇧⌘ @").displayLabel, "⇧⌘ 2")
     }
 
+    func testDisplayLayoutAlternatesBetweenLeftAndBelow() {
+        for origin in [CGPoint.zero, CGPoint(x: 1470, y: -124)] {
+            let external = CGRect(origin: origin, size: CGSize(width: 1920, height: 1080))
+            func layout(_ offset: CGPoint) -> DisplayLayout {
+                DisplayLayout(builtIn: CGRect(x: origin.x + offset.x, y: origin.y + offset.y, width: 1470, height: 956), external: external)
+            }
+            let below = layout(CGPoint(x: 325, y: 1080))
+            XCTAssertEqual(below.side, .below)
+            XCTAssertEqual(below.nextSide, .left)
+            XCTAssertEqual(below.offset, CGPoint(x: 325, y: 1080))
+            XCTAssertEqual(below.defaultOffset(for: .left), CGPoint(x: -1470, y: 124))
+            let left = layout(below.defaultOffset(for: .left))
+            XCTAssertEqual(left.side, .left)
+            XCTAssertEqual(left.nextSide, .below)
+            XCTAssertEqual(layout(left.defaultOffset(for: .below)).side, .below)
+            let right = layout(CGPoint(x: 1920, y: 0))
+            XCTAssertNil(right.side)
+            XCTAssertEqual(right.nextSide, .below)
+        }
+    }
+    func testBuiltInActionsNeedNoFile() {
+        XCTAssertEqual(ActionKind.allCases.filter { !$0.needsFile }, [.displays, .awake])
+    }
+
     func testActionsRoundTripAndEditDelete() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

@@ -6,6 +6,7 @@ import ClipDockCore
 struct MainTabView: View {
     @ObservedObject var state: AppState
     @ObservedObject var store: ClipboardStore
+    @ObservedObject var actions: ActionController
     @FocusState private var searchFocused: Bool
     var body: some View {
         VStack(spacing: 0) {
@@ -18,6 +19,7 @@ struct MainTabView: View {
                     Button("Actions…") { state.settingsSection = "Actions"; state.openSettings?() }
                     Button("Settings…") { state.openSettings?() }
                     Toggle("Capture Clipboard", isOn: $store.settings.historyEnabled)
+                    Toggle("Keep Mac Awake", isOn: Binding(get: { actions.keepingAwake }, set: { actions.setKeepingAwake($0) }))
                     Divider()
                     Button("Quit ClipDock") { NSApp.terminate(nil) }
                 } label: { Image(systemName: "ellipsis.circle") }.menuStyle(.borderlessButton).fixedSize().help("ClipDock actions")
@@ -32,6 +34,17 @@ struct MainTabView: View {
                         .accessibilityLabel("Search clipboard")
                     if !state.query.isEmpty { Button { state.query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Clear search") }
                 }.padding(12).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10)).padding(.horizontal, 18).padding(.bottom, 12)
+                HStack(spacing: 6) {
+                    ForEach(ClipboardFilter.allCases, id: \.self) { filter in
+                        Button { state.filter = filter } label: {
+                            Text(filter.rawValue).font(.system(size: 11, weight: .medium)).padding(.horizontal, 10).padding(.vertical, 5)
+                                .foregroundStyle(state.filter == filter ? Color.primary : Color.secondary)
+                                .background(state.filter == filter ? Color.accentColor.opacity(0.3) : Color.primary.opacity(0.05), in: Capsule())
+                                .contentShape(Capsule())
+                        }.buttonStyle(.plain).accessibilityAddTraits(state.filter == filter ? .isSelected : [])
+                    }
+                    Spacer()
+                }.padding(.horizontal, 18).padding(.bottom, 12)
                 Divider().padding(.horizontal, 18)
                 ClipboardListView(state: state, store: store)
             } else { AppLauncherView(state: state, store: store) }
@@ -60,6 +73,7 @@ struct MainTabView: View {
         .onChange(of: state.focusRequest) { _, _ in searchFocused = state.tab == .clipboard }
         .onChange(of: state.tab) { _, tab in searchFocused = tab == .clipboard }
         .onChange(of: state.query) { _, _ in state.selectedID = state.results.first?.id }
+        .onChange(of: state.filter) { _, _ in state.selectedID = state.results.first?.id }
         .onAppear { searchFocused = true; state.selectValidItem() }
     }
 }

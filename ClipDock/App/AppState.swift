@@ -25,13 +25,16 @@ final class AppState: ObservableObject {
     var openSettings: (() -> Void)?
     var showPanel: (() -> Void)?
     private var toastTask: Task<Void, Never>?
-    init() {
-        store = ClipboardStore()
+    private var readingImage = false
+    @Published var filter = ClipboardFilter.all
+    init(store: ClipboardStore? = nil) {
+        let store = store ?? ClipboardStore()
+        self.store = store
         monitor = ClipboardMonitor(store: store, active: active)
         launcher = ApplicationLauncher(store: store)
         store.onClear = { [weak self] in self?.monitor.invalidatePendingCapture() }
     }
-    var results: [ClipboardItem] { store.history.search(query) }
+    var results: [ClipboardItem] { store.history.search(query).filter { filter.includes($0.type) } }
     var enabledApps: [QuickApp] { store.apps.filter(\.isEnabled) }
     func copy(_ item: ClipboardItem, allowPaste: Bool = true) {
         if allowPaste, store.settings.pasteOnSelection, pasteService.hasTarget {
@@ -46,10 +49,39 @@ final class AppState: ObservableObject {
         }
         if monitor.copy(item) {
             if store.settings.closeAfterCopy { closePanel?() }
-            else {
-                toast = "Copied to clipboard"
-                toastTask?.cancel()
-                toastTask = Task { try? await Task.sleep(for: .seconds(1.5)); if !Task.isCancelled { toast = nil } }
+            else { showToast("Copied to clipboard") }
+        }
+    }
+    private func showToast(_ text: String) {
+        toast = text
+        toastTask?.cancel()
+        toastTask = Task { try? await Task.sleep(for: .seconds(1.5)); if !Task.isCancelled { toast = nil } }
+    }
+    func copy(_ item: ClipboardItem, as transform: TextTransform) { copyNewText(transform.apply(to: item.content)) }
+    private func copyNewText(_ text: String) {
+        let item = ClipboardItem(type: ClipboardTypeDetector.detect(text), content: text)
+        if store.settings.historyEnabled { store.insert(item) }
+        copy(item, allowPaste: false)
+    }
+    func copyText(fromImage item: ClipboardItem) {
+        guard !readingImage, let url = store.imageURL(for: item) else { return }
+        readingImage = true
+        store.flush()
+        toastTask?.cancel(); toast = "Reading text…"
+        toastTask = Task { try? await Task.sleep(for: .seconds(2)); if !Task.isCancelled { toast = "Reading text… The first time can take a minute" } }
+        let count = NSPasteboard.general.changeCount
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { Result { try TextRecognizer.text(inImageAt: url) } }.value
+            readingImage = false
+            toastTask?.cancel()
+            switch result {
+            case .failure: toast = nil; store.errorMessage = "Text could not be read from this image."
+            case .success(let text) where text.isEmpty: showToast("No text found in this image")
+            case .success(let text):
+                guard NSPasteboard.general.changeCount == count else {
+                    toast = nil; store.errorMessage = "The clipboard changed while text was being read, so it was left alone. Try again."; return
+                }
+                toast = nil; copyNewText(text)
             }
         }
     }
