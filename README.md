@@ -51,9 +51,9 @@ Assign a shortcut using Command, Option or Control. Shortcut conflicts are repor
 Click Run or press the shortcut. Scripts always show a confirmation with the full
 source; loading or editing a configuration never runs code.
 
-**Move MacBook display (left / below)** needs no file or confirmation. Each run
-moves the built-in display below the single external display, or back to its left,
-and remembers the last position on each side. The main display does not change.
+**Move MacBook display** needs no file or confirmation. Choose two positions around
+the single external display: left, right, above or below. Each run moves the built-in
+display to the other one and remembers the last position on each side. The main display does not change.
 
 **Keep Mac awake (ON / OFF)** also needs no file or confirmation. While ON, the
 display and Mac do not sleep on their own. Quitting ClipDock turns it OFF.

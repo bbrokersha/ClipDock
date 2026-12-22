@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Add an action that moves the MacBook display below or to the left of an
-  external display with one shortcut.
+- Add an action that switches the MacBook display between two chosen positions
+  around an external display (left, right, above or below) with one shortcut.
 - Copy text out of saved images with on-device recognition.
 - Copy text as uppercase, lowercase or a single line, links without tracking
   parameters, and JSON with indentation.

@@ -17,7 +17,7 @@ struct DisplayArranger {
     }
     var defaults = UserDefaults.standard
 
-    func toggle() throws -> DisplayLayout.Side {
+    func toggle(first: DisplayLayout.Side, second: DisplayLayout.Side) throws -> DisplayLayout.Side {
         var ids = [CGDirectDisplayID](repeating: 0, count: 16)
         var count: UInt32 = 0
         let listed = CGGetActiveDisplayList(UInt32(ids.count), &ids, &count)
@@ -28,7 +28,7 @@ struct DisplayArranger {
         guard let builtIn = displays.first(where: { CGDisplayIsBuiltin($0) != 0 }), externals.count == 1, let external = externals.first else { throw Failure.unsupportedDisplays }
 
         let layout = DisplayLayout(builtIn: CGDisplayBounds(builtIn), external: CGDisplayBounds(external))
-        let target = layout.nextSide
+        let target = layout.nextSide(first: first, second: second)
         let offset = (defaults.array(forKey: layout.storageKey(for: target)) as? [Double]).flatMap { $0.count == 2 ? CGPoint(x: $0[0], y: $0[1]) : nil }
             ?? layout.defaultOffset(for: target)
         if CGDisplayIsMain(builtIn) != 0 { try move(external, to: CGPoint(x: -offset.x, y: -offset.y)) }

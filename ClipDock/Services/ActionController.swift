@@ -68,8 +68,8 @@ final class ActionController: ObservableObject {
         if action.kind == .awake { setKeepingAwake(!keepingAwake); return }
         if action.kind == .displays {
             do {
-                let side = try DisplayArranger().toggle()
-                message = side == .below ? "MacBook display moved below the external display." : "MacBook display moved to the left of the external display."
+                let side = try DisplayArranger().toggle(first: action.firstSide, second: action.secondSide)
+                message = "MacBook display: \(side.label.lowercased())."
             } catch { message = "\(action.name): \(error.localizedDescription)"; NSSound.beep() }
             return
         }

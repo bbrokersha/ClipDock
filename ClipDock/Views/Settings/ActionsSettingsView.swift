@@ -50,14 +50,18 @@ private struct ActionEditor: View {
             Text("Edit action").font(.title2)
             TextField("Name", text: $action.name)
             TextField("Description", text: $action.detail)
-            Picker("Type", selection: $action.kind) { ForEach(ActionKind.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
+            Picker("Type", selection: $action.kind) { ForEach(ActionKind.allCases, id: \.self) { Text($0.title).tag($0) } }
+            if action.kind == .displays {
+                Picker("Switch between", selection: $action.firstSide) { ForEach(DisplayLayout.Side.allCases, id: \.self) { Text($0.label).tag($0) } }
+                Picker("and", selection: $action.secondSide) { ForEach(DisplayLayout.Side.allCases, id: \.self) { Text($0.label).tag($0) } }
+            }
             if action.kind.needsFile {
                 Button("Choose \(action.kind == .launch || action.kind == .quit ? "application" : "ON script")…") { choose(off: false) }
                 Text(action.path.isEmpty ? "No file selected" : action.path).font(.caption).lineLimit(2)
             } else {
                 Text(action.kind == .awake
                     ? "Each run turns Keep Mac Awake ON or OFF. While it is ON, the display and Mac do not sleep on their own and the menu bar icon changes. Quitting ClipDock turns it OFF."
-                    : "Each run moves the MacBook display below the external display, or back to its left. The last position on each side is remembered. Runs without confirmation.").font(.caption).foregroundStyle(.secondary)
+                    : "Each run moves the MacBook display to the other of these two positions. The last position on each side is remembered. Runs without confirmation.").font(.caption).foregroundStyle(.secondary)
             }
             if action.kind == .toggle {
                 Button("Choose OFF script…") { choose(off: true) }
