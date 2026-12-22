@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Add an action that switches the MacBook display between two chosen positions
+  around an external display (left, right, above or below) with one shortcut.
+- Copy text out of saved images with on-device recognition.
+- Copy text as uppercase, lowercase or a single line, links without tracking
+  parameters, and JSON with indentation.
+- Filter history by text, links, images or files.
+- Add Keep Mac Awake to the panel menu and to actions.
+- Reduce idle wakeups, disk writes and image decoding.
+
 ## 0.3.1
 
 - Show live login registration status and pending approval.

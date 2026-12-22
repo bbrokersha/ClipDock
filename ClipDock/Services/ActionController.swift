@@ -23,6 +23,18 @@ final class ActionController: ObservableObject {
         }
         catch { writable = false; message = "Cannot read actions.json. Original file preserved: \(error.localizedDescription)" }
     }
+    @Published private(set) var keepingAwake = false
+    private var awakeActivity: NSObjectProtocol?
+    func setKeepingAwake(_ on: Bool) {
+        guard on != keepingAwake else { return }
+        if on {
+            awakeActivity = ProcessInfo.processInfo.beginActivity(options: [.idleDisplaySleepDisabled, .idleSystemSleepDisabled], reason: "Keep Mac Awake is ON in ClipDock")
+        } else if let awakeActivity {
+            ProcessInfo.processInfo.endActivity(awakeActivity); self.awakeActivity = nil
+        }
+        keepingAwake = on
+        message = on ? "Keep Mac Awake is ON. The display and Mac will not sleep on their own." : "Keep Mac Awake is OFF."
+    }
     func save(_ value: UserAction) {
         guard running == nil, !enabled.contains(value.id) else { message = "Turn the action OFF before editing it."; return }
         var next = library
@@ -53,6 +65,14 @@ final class ActionController: ObservableObject {
     }
     func run(_ action: UserAction) {
         guard running == nil else { message = "Wait for the current action to finish."; return }
+        if action.kind == .awake { setKeepingAwake(!keepingAwake); return }
+        if action.kind == .displays {
+            do {
+                let side = try DisplayArranger().toggle(first: action.firstSide, second: action.secondSide)
+                message = "MacBook display: \(side.label.lowercased())."
+            } catch { message = "\(action.name): \(error.localizedDescription)"; NSSound.beep() }
+            return
+        }
         if action.kind == .script || action.kind == .toggle {
             let turningOff = enabled.contains(action.id)
             let url = URL(fileURLWithPath: turningOff ? action.offPath : action.path)

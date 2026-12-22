@@ -9,10 +9,11 @@ struct ClipboardListView: View {
     var body: some View {
         let items = state.results
         if items.isEmpty {
+            let unfiltered = state.query.isEmpty && state.filter == .all
             VStack(spacing: 12) {
-                Image(systemName: state.query.isEmpty ? "doc.on.clipboard" : "magnifyingglass").font(.system(size: 32, weight: .light)).foregroundStyle(.tertiary)
-                Text(state.query.isEmpty ? "A little less copying twice." : "No matching clips").font(.headline)
-                Text(state.query.isEmpty ? "Copy some text, a link, or an image.\nIt’ll be here when you need it." : "Try another word or part of a path.").font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Image(systemName: unfiltered ? "doc.on.clipboard" : "magnifyingglass").font(.system(size: 32, weight: .light)).foregroundStyle(.tertiary)
+                Text(unfiltered ? "A little less copying twice." : "No matching clips").font(.headline)
+                Text(unfiltered ? "Copy some text, a link, or an image.\nIt’ll be here when you need it." : "Try another word or filter.").font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollViewReader { proxy in
@@ -26,7 +27,7 @@ struct ClipboardListView: View {
                                     Text("\(items.filter { $0.isPinned == item.isPinned }.count)")
                                 }.font(.system(size: 10, weight: .semibold)).tracking(0.7).foregroundStyle(.tertiary).padding(.horizontal, 10).padding(.top, 12).padding(.bottom, 5)
                             }
-                            ClipboardItemView(item: item, selected: state.selectedID == item.id, compact: store.settings.compactRows, imageURL: store.imageURL(for: item), copy: { state.copy(item) }, copyOnly: { state.copy(item, allowPaste: false) }, writers: {
+                            ClipboardItemView(item: item, selected: state.selectedID == item.id, compact: store.settings.compactRows, imageURL: store.imageURL(for: item), copy: { state.copy(item) }, copyOnly: { state.copy(item, allowPaste: false) }, copyAs: { state.copy(item, as: $0) }, copyImageText: { state.copyText(fromImage: item) }, writers: {
                                 store.flush()
                                 do {
                                     let values = try ClipboardTransfer.writers(for: item, imageURL: store.imageURL(for: item), includeImageFile: true)

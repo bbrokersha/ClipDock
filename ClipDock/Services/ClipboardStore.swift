@@ -64,18 +64,36 @@ final class ClipboardStore: ObservableObject {
     func delete(_ item: ClipboardItem) { history.delete(item.id); persist() }
     func clear(includePinned: Bool = false) { onClear?(); history.clear(includePinned: includePinned); persist() }
     func imageURL(for item: ClipboardItem) -> URL? { item.imageName.flatMap(storage.imageURL) }
-    func flush() { diskQueue.sync {} }
+    func flush() {
+        if pendingSave != nil { saveNow() }
+        diskQueue.sync {}
+    }
+    private var pendingSave: DispatchWorkItem?
     private func persist(image: (String, Data)? = nil) {
+        guard ready, storageAvailable else { return }
+        if let (name, data) = image, let url = storage.imageURL(name) {
+            diskQueue.async { [weak self] in
+                do {
+                    try data.write(to: url, options: .atomic)
+                    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+                } catch {
+                    Task { @MainActor [weak self] in self?.errorMessage = "The local library could not be saved. Check available disk space and folder permissions. Changes may not survive a restart." }
+                }
+            }
+        }
+        pendingSave?.cancel()
+        let work = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.saveNow() } }
+        pendingSave = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
+    }
+    private func saveNow() {
+        pendingSave?.cancel(); pendingSave = nil
         guard ready, storageAvailable else { return }
         let snapshot = Snapshot(items: history.items, apps: apps, settings: settings)
         let storage = storage
         let images = Set(history.items.compactMap(\.imageName)).union(dragImageExpirations.keys)
         diskQueue.async { [weak self] in
             do {
-                if let (name, data) = image, let url = storage.imageURL(name) {
-                    try data.write(to: url, options: .atomic)
-                    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-                }
                 try storage.save(snapshot)
                 try storage.cleanImages(keeping: images)
             } catch {

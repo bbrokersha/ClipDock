@@ -10,6 +10,8 @@ struct ClipboardItemView: View {
     var imageURL: URL?
     var copy: () -> Void
     var copyOnly: () -> Void
+    var copyAs: (TextTransform) -> Void
+    var copyImageText: () -> Void
     var writers: () -> [NSPasteboardWriting]
     var dragStarted: () -> Void
     var dragFinished: (NSDragOperation) -> Void
@@ -27,7 +29,7 @@ struct ClipboardItemView: View {
                             HStack(spacing: 5) {
                                 Text(item.type.label)
                                 Text("·")
-                                TimelineView(.periodic(from: .now, by: 1)) { context in
+                                TimelineView(AgeSchedule(createdAt: item.createdAt)) { context in
                                     Text(ClipboardAge.label(createdAt: item.createdAt, now: context.date))
                                 }
                                 if item.isPinned { Image(systemName: "pin.fill").font(.system(size: 9)) }
@@ -47,6 +49,11 @@ struct ClipboardItemView: View {
         .onHover { hovered = $0 }
         .contextMenu {
             Button("Copy Only", action: copyOnly)
+            if item.type == .image { Button("Copy Text from Image", action: copyImageText) }
+            let transforms = TextTransform.available(for: item.type)
+            if !transforms.isEmpty {
+                Menu("Copy As") { ForEach(transforms, id: \.self) { transform in Button(transform.rawValue) { copyAs(transform) } } }
+            }
             Button(item.isPinned ? "Unpin" : "Pin", action: pin)
             if item.type == .url, let url = URL(string: item.content.trimmingCharacters(in: .whitespacesAndNewlines)) {
                 Button("Open URL") { NSWorkspace.shared.open(url) }
@@ -60,5 +67,18 @@ struct ClipboardItemView: View {
             Divider(); Button("Delete", role: .destructive, action: delete)
         }
         .accessibilityElement(children: .contain)
+    }
+}
+
+struct AgeSchedule: TimelineSchedule {
+    var createdAt: Date
+    func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
+        var next = startDate
+        return AnyIterator {
+            let current = next
+            let age = current.timeIntervalSince(createdAt)
+            next = age < 59 ? current.addingTimeInterval(1) : createdAt.addingTimeInterval((floor(age / 60) + 1) * 60)
+            return current
+        }
     }
 }
