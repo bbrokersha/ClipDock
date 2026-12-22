@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Add an action that switches the MacBook display between two chosen positions
   around an external display (left, right, above or below) with one shortcut.

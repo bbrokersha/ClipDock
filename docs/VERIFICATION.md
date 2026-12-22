@@ -58,3 +58,16 @@ function-key behavior or the complete Game Mode ON/OFF cycle.
 
 Shortcut labels now normalize arrow and number keys without modifying the saved
 key codes or modifier flags.
+
+## 0.4.0
+
+Automated: 42 tests pass, covering display positions and saved choices, text
+transforms, history filters, Keep Mac Awake state, and recognition of generated
+English and Russian images. The universal build and DMG integrity are verified.
+
+Checked on the development Mac with one external display: the MacBook display moved
+to the left, right and above, and returned to its exact original position each time.
+
+UNVERIFIED_MANUAL: the new context menus, menu bar icon change and display shortcut
+in the installed app; display switching with the MacBook display as the main one;
+macOS 14 and Intel hardware; upgrades that keep Accessibility permission.
