@@ -33,7 +33,7 @@ Environment: macOS 27.0.1, Xcode macOS 27 SDK, Apple Silicon development host.
 
 Automated success is not proof of these manual behaviors. This candidate must not
 be represented as a fully verified public release until the gates are completed.
-No screenshots are included because no new, synthetic-data UI capture was verified.
+No screenshots were included in 0.3.0. README images since 0.4.0 use synthetic data.
 
 ## 0.3.1 startup repair
 
