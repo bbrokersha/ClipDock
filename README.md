@@ -28,7 +28,7 @@ open-source project under active development, and version 0.4.0 is experimental.
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Clipboard history** | Search, pin, preview and reuse text, links, images, files, colors and JSON. |
 | **Filters** | Show only text, links, images or files. |
@@ -77,7 +77,7 @@ only if desired. Run one copy at a time.
 | Keys | Action |
 |---|---|
 | **⌥ Space** | Open or close the panel |
-| **↑ ↓** and **↩** | Select an item, then paste or copy it |
+| **↑ ↓** and **Return** | Select an item, then paste or copy it |
 | **⌘P** / **⌘⌫** | Pin / delete the selected item |
 | **⌘F** | Search |
 | **⌘1** / **⌘2** | Clipboard / Apps |
